@@ -1,5 +1,6 @@
 // 画像を最大1MBまで受け取り、PostgreSQLへ保存します。
-import { raw, Request, Response, Router } from "express";
+import { NextFunction, raw, Request, Response, Router } from "express";
+import { isPayloadTooLargeError } from "../lib/payload-too-large";
 import { prisma } from "../lib/prisma";
 import { parseId } from "../validation/parse-id";
 
@@ -160,6 +161,22 @@ router.put(
         error: "作品画像の更新に失敗しました",
       });
     }
+  },
+);
+
+// 画像が1MBを超えると、raw() がエラーを出し、上の処理までたどり着かない。
+// Express の標準の処理だと HTML で返すため、ほかと同じ { error } の形で返す。
+// （引数が4つの関数は、Express ではエラーを受け取る処理として扱われる）
+router.use(
+  (error: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (isPayloadTooLargeError(error)) {
+      res.status(413).json({
+        error: "画像サイズは1MB以下にしてください",
+      });
+      return;
+    }
+
+    next(error);
   },
 );
 

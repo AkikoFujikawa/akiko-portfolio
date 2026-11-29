@@ -201,9 +201,7 @@ Expressが停止中でも、キャッシュがあれば公開画面を表示で�
 
 | メソッド   | パス                             | 内容         |
 | ------ | ------------------------------ | ---------- |
-| POST   | `/api/admin/profile`           | プロフィール登録   |
 | PUT    | `/api/admin/profile/:id`       | プロフィール更新   |
-| DELETE | `/api/admin/profile/:id`       | プロフィール削除   |
 | PUT    | `/api/admin/profile/:id/image` | プロフィール画像更新 |
 | POST   | `/api/admin/works`             | 実績登録       |
 | PUT    | `/api/admin/works/:id`         | 実績更新       |
@@ -471,6 +469,5 @@ docker compose down
 
 ## 今後の改善
 
-* 管理画面で、保存の結果と未保存のフォームが分かるようにする（[#44](https://github.com/AkikoFujikawa/akiko-portfolio/issues/44)）
-* 使っていないAPIと、APIのレスポンスの不ぞろいを整理する（[#42](https://github.com/AkikoFujikawa/akiko-portfolio/issues/42)）
 * 画像の削除機能
+* ほかの人が自分用にコピーして使えるようにする（サイト名などコードに直接書いた文章を管理画面で変えられるようにし、最初のプロフィールを登録する画面を作る）
