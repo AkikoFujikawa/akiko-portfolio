@@ -160,7 +160,19 @@ Expressが停止中でも、キャッシュがあれば公開画面を表示で�
 
 プロフィール画像と作品画像はGitリポジトリへ保存せず、`Profile`・`Work`の`imageData`と`imageMimeType`を使用してPostgreSQLへ保存します。
 
-より詳しいER図・処理の流れ・画面とAPIの対応は、[技術ドキュメント](docs/portfolio-review.md)にまとめています。
+## 設計書
+
+設計の詳しい内容は、`docs/plan/`にまとめています。
+
+| 設計書 | 内容 |
+| --- | --- |
+| [要件定義](docs/plan/要件定義.md) | 目的、利用者、機能の一覧、非機能要件、課題要件との対応 |
+| [技術選定](docs/plan/技術選定.md) | 使用技術と選んだ理由、比較、リスクと対応 |
+| [DB設計](docs/plan/DB設計.md) | ER図、テーブル定義、並び順 |
+| [API設計](docs/plan/API設計.md) | API の一覧、リクエストとレスポンスの例、ログインの流れ |
+| [画面設計](docs/plan/画面設計.md) | 画面の一覧と遷移、入力チェック、メッセージ |
+
+作りながら理解したことやつまずいた点は、[仕組みと復習ノート](docs/portfolio-review.md)に残しています。
 
 ## 主なExpress API
 
@@ -459,6 +471,6 @@ docker compose down
 
 ## 今後の改善
 
-* スキルの説明を公開画面に表示
+* 管理画面で、保存の結果と未保存のフォームが分かるようにする（[#44](https://github.com/AkikoFujikawa/akiko-portfolio/issues/44)）
+* 使っていないAPIと、APIのレスポンスの不ぞろいを整理する（[#42](https://github.com/AkikoFujikawa/akiko-portfolio/issues/42)）
 * 画像の削除機能
-* 管理画面の保存結果を画面内へ表示する改善

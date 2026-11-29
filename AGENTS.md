@@ -73,7 +73,9 @@
 ## 6. プロジェクト情報
 
 - 概要・技術スタック・セットアップ：[`README.md`](./README.md)
-- 仕組みの解説：[`docs/portfolio-review.md`](./docs/portfolio-review.md)
+- 設計書（要件定義・技術選定・DB・API・画面）：[`docs/plan/`](./docs/plan/)。機能や API を変えたときは、該当する設計書も更新する
+- 本番環境：[`docs/deployment.md`](./docs/deployment.md)
+- 仕組みの解説（作りながらの復習ノート）：[`docs/portfolio-review.md`](./docs/portfolio-review.md)
 - GitHub の運用：[`.github/github-rules.md`](./.github/github-rules.md)
 - `frontend/` は Next.js 16。コードを書く前に [`frontend/AGENTS.md`](./frontend/AGENTS.md) に従い、`node_modules/next/dist/docs/` を確認する。
 - `npm` と `npx prisma` は、ルートではなく `frontend/` または `backend/` で実行する。
