@@ -1,3 +1,5 @@
+import { AdminApiError } from "@/lib/admin-action-result";
+
 // 秘密の内部APIキーはNext.jsサーバー内だけで使用され、
 // ブラウザには渡りません。
 export async function adminApiFetch(
@@ -36,15 +38,13 @@ export async function adminApiFetch(
       };
 
       if (typeof responseBody.error === "string") {
-        errorDetail = `: ${responseBody.error}`;
+        errorDetail = responseBody.error;
       }
     } catch {
       // JSON以外のエラーレスポンスではステータスだけを表示します。
     }
 
-    throw new Error(
-      `Express管理APIの処理に失敗しました: ${response.status}${errorDetail}`,
-    );
+    throw new AdminApiError(response.status, errorDetail);
   }
 
   return response;

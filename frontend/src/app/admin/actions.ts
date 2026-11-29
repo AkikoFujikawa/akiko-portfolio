@@ -2,6 +2,12 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { adminApiFetch } from "@/lib/admin-api";
+import {
+  AdminInputError,
+  IMAGE_TOO_LARGE_MESSAGE,
+  toAdminErrorMessage,
+  type AdminActionResult,
+} from "@/lib/admin-action-result";
 import { PORTFOLIO_CACHE_TAG } from "@/lib/portfolio-cache";
 import {
   assertMaximumLength,
@@ -28,6 +34,32 @@ function revalidatePortfolio(): void {
   revalidatePath("/");
 }
 
+// 管理画面の保存処理に共通する流れ。
+// 1. 管理者か確認する（違えば 404。ここはエラー画面にしてよいので try の外に置く）
+// 2. 保存する。失敗したら投げずに「失敗」の結果を返し、フォームの近くに表示する
+// 3. 成功したら、公開画面のキャッシュを作り直して「成功」の結果を返す
+async function runAdminAction(
+  successMessage: string,
+  save: () => Promise<void>,
+): Promise<AdminActionResult> {
+  await requireAdmin();
+
+  try {
+    await save();
+  } catch (error) {
+    // 入力の誤り以外は、原因を追えるようログに残す（画面には内部の理由を出さない）
+    if (!(error instanceof AdminInputError)) {
+      console.error("管理画面の保存に失敗しました:", error);
+    }
+
+    return { status: "error", message: toAdminErrorMessage(error) };
+  }
+
+  revalidatePortfolio();
+
+  return { status: "success", message: successMessage };
+}
+
 // お問い合わせの既読・未読を切り替える
 // 公開画面には関係しないので、管理画面だけを更新する
 export async function updateContactRead(formData: FormData): Promise<void> {
@@ -46,15 +78,15 @@ export async function updateContactRead(formData: FormData): Promise<void> {
 
 function validateImage(value: FormDataEntryValue | null, label: string): File {
   if (!(value instanceof File) || value.size === 0) {
-    throw new Error(`${label}を選択してください`);
+    throw new AdminInputError(`${label}を選択してください`);
   }
 
   if (!allowedImageTypes.includes(value.type)) {
-    throw new Error("JPEG、PNG、WebPの画像を選択してください");
+    throw new AdminInputError("JPEG、PNG、WebPの画像を選択してください");
   }
 
   if (value.size > maximumImageSize) {
-    throw new Error("画像サイズは1MB以下にしてください");
+    throw new AdminInputError(IMAGE_TOO_LARGE_MESSAGE);
   }
 
   return value;
@@ -72,7 +104,7 @@ function parseWorkForm(formData: FormData) {
   const displayOrder = parseDisplayOrder(formData.get("displayOrder"));
 
   if (!title || !description) {
-    throw new Error("タイトル、説明、使用技術は必須です");
+    throw new AdminInputError("タイトル、説明、使用技術は必須です");
   }
 
   assertMaximumLength(title, "タイトル", 100);
@@ -95,7 +127,7 @@ function parseSkillForm(formData: FormData) {
   const displayOrder = parseDisplayOrder(formData.get("displayOrder"));
 
   if (!name) {
-    throw new Error("スキル名は必須です");
+    throw new AdminInputError("スキル名は必須です");
   }
 
   assertMaximumLength(name, "スキル名", 100);
@@ -110,142 +142,152 @@ function parseSkillForm(formData: FormData) {
   };
 }
 
-export async function updateProfile(formData: FormData): Promise<void> {
-  await requireAdmin();
+// useActionState から呼ぶため、1つ目の引数に前回の結果を受け取る（ここでは使わない）
+export async function updateProfile(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("プロフィールを保存しました", async () => {
+    const id = parsePositiveId(formData.get("id"), "プロフィール");
+    const name = text(formData, "name");
+    const nameJa = text(formData, "nameJa");
+    const headline = text(formData, "headline");
+    const bio = text(formData, "bio");
+    const location = text(formData, "location");
 
-  const id = parsePositiveId(formData.get("id"), "プロフィール");
-  const name = text(formData, "name");
-  const nameJa = text(formData, "nameJa");
-  const headline = text(formData, "headline");
-  const bio = text(formData, "bio");
-  const location = text(formData, "location");
+    if (!name || !headline || !bio) {
+      throw new AdminInputError("英語名、見出し、自己紹介は必須です");
+    }
 
-  if (!name || !headline || !bio) {
-    throw new Error("英語名、見出し、自己紹介は必須です");
-  }
+    assertMaximumLength(name, "英語名", 100);
+    assertMaximumLength(nameJa, "日本語名", 100);
+    assertMaximumLength(headline, "見出し", 200);
+    assertMaximumLength(bio, "自己紹介", 2000);
+    assertMaximumLength(location, "地域", 100);
 
-  assertMaximumLength(name, "英語名", 100);
-  assertMaximumLength(nameJa, "日本語名", 100);
-  assertMaximumLength(headline, "見出し", 200);
-  assertMaximumLength(bio, "自己紹介", 2000);
-  assertMaximumLength(location, "地域", 100);
-
-  await adminApiFetch(`/api/admin/profile/${id}`, {
-    method: "PUT",
-    body: JSON.stringify({
-      name,
-      nameJa: nameJa || null,
-      headline,
-      bio,
-      location: location || null,
-    }),
+    await adminApiFetch(`/api/admin/profile/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        name,
+        nameJa: nameJa || null,
+        headline,
+        bio,
+        location: location || null,
+      }),
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function createWork(formData: FormData): Promise<void> {
-  await requireAdmin();
-
-  await adminApiFetch("/api/admin/works", {
-    method: "POST",
-    body: JSON.stringify(parseWorkForm(formData)),
+export async function createWork(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("実績を追加しました", async () => {
+    await adminApiFetch("/api/admin/works", {
+      method: "POST",
+      body: JSON.stringify(parseWorkForm(formData)),
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function updateWork(formData: FormData): Promise<void> {
-  await requireAdmin();
+export async function updateWork(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("実績を保存しました", async () => {
+    const id = parsePositiveId(formData.get("id"), "実績");
 
-  const id = parsePositiveId(formData.get("id"), "実績");
-
-  await adminApiFetch(`/api/admin/works/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(parseWorkForm(formData)),
+    await adminApiFetch(`/api/admin/works/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(parseWorkForm(formData)),
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function deleteWork(formData: FormData): Promise<void> {
-  await requireAdmin();
+export async function deleteWork(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("実績を削除しました", async () => {
+    const id = parsePositiveId(formData.get("id"), "実績");
 
-  const id = parsePositiveId(formData.get("id"), "実績");
-
-  await adminApiFetch(`/api/admin/works/${id}`, {
-    method: "DELETE",
+    await adminApiFetch(`/api/admin/works/${id}`, {
+      method: "DELETE",
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function createSkill(formData: FormData): Promise<void> {
-  await requireAdmin();
-
-  await adminApiFetch("/api/admin/skills", {
-    method: "POST",
-    body: JSON.stringify(parseSkillForm(formData)),
+export async function createSkill(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("スキルを追加しました", async () => {
+    await adminApiFetch("/api/admin/skills", {
+      method: "POST",
+      body: JSON.stringify(parseSkillForm(formData)),
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function updateSkill(formData: FormData): Promise<void> {
-  await requireAdmin();
+export async function updateSkill(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("スキルを保存しました", async () => {
+    const id = parsePositiveId(formData.get("id"), "スキル");
 
-  const id = parsePositiveId(formData.get("id"), "スキル");
-
-  await adminApiFetch(`/api/admin/skills/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(parseSkillForm(formData)),
+    await adminApiFetch(`/api/admin/skills/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(parseSkillForm(formData)),
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function deleteSkill(formData: FormData): Promise<void> {
-  await requireAdmin();
+export async function deleteSkill(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("スキルを削除しました", async () => {
+    const id = parsePositiveId(formData.get("id"), "スキル");
 
-  const id = parsePositiveId(formData.get("id"), "スキル");
-
-  await adminApiFetch(`/api/admin/skills/${id}`, {
-    method: "DELETE",
+    await adminApiFetch(`/api/admin/skills/${id}`, {
+      method: "DELETE",
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function updateProfileImage(formData: FormData): Promise<void> {
-  await requireAdmin();
+export async function updateProfileImage(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("プロフィール画像を更新しました", async () => {
+    const id = parsePositiveId(formData.get("id"), "プロフィール");
+    const image = validateImage(formData.get("image"), "プロフィール画像");
 
-  const id = parsePositiveId(formData.get("id"), "プロフィール");
-  const image = validateImage(formData.get("image"), "プロフィール画像");
-
-  await adminApiFetch(`/api/admin/profile/${id}/image`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": image.type,
-    },
-    body: await image.arrayBuffer(),
+    await adminApiFetch(`/api/admin/profile/${id}/image`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": image.type,
+      },
+      body: await image.arrayBuffer(),
+    });
   });
-
-  revalidatePortfolio();
 }
 
-export async function updateWorkImage(formData: FormData): Promise<void> {
-  await requireAdmin();
+export async function updateWorkImage(
+  _previousResult: AdminActionResult,
+  formData: FormData,
+): Promise<AdminActionResult> {
+  return runAdminAction("作品画像を更新しました", async () => {
+    const id = parsePositiveId(formData.get("id"), "実績");
+    const image = validateImage(formData.get("image"), "作品画像");
 
-  const id = parsePositiveId(formData.get("id"), "実績");
-  const image = validateImage(formData.get("image"), "作品画像");
-
-  await adminApiFetch(`/api/admin/works/${id}/image`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": image.type,
-    },
-    body: await image.arrayBuffer(),
+    await adminApiFetch(`/api/admin/works/${id}/image`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": image.type,
+      },
+      body: await image.arrayBuffer(),
+    });
   });
-
-  revalidatePortfolio();
 }

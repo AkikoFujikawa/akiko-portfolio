@@ -1,3 +1,7 @@
+// テスト（Vitest）では「@/」の書き方を使えないため、同じフォルダからの書き方にする
+import { AdminInputError } from "./admin-action-result";
+
+// ここで投げるエラーの文は、管理画面にそのまま表示する
 const limits = {
   displayOrder: 9999,
   technology: 50,
@@ -12,7 +16,7 @@ export function parsePositiveId(
   const id = Number(value);
 
   if (!Number.isInteger(id) || id <= 0) {
-    throw new Error(`${label}IDが正しくありません`);
+    throw new AdminInputError(`${label}IDが正しくありません`);
   }
 
   return id;
@@ -28,7 +32,7 @@ export function parseContactRead(value: FormDataEntryValue | null): boolean {
     return false;
   }
 
-  throw new Error("既読状態が正しくありません");
+  throw new AdminInputError("既読状態が正しくありません");
 }
 
 export function parseDisplayOrder(value: FormDataEntryValue | null): number {
@@ -39,7 +43,7 @@ export function parseDisplayOrder(value: FormDataEntryValue | null): number {
     displayOrder < 0 ||
     displayOrder > limits.displayOrder
   ) {
-    throw new Error(
+    throw new AdminInputError(
       `表示順は0から${limits.displayOrder}までの整数で入力してください`,
     );
   }
@@ -53,7 +57,9 @@ export function validateOptionalHttpUrl(value: string, label: string): string {
   }
 
   if (value.length > limits.url) {
-    throw new Error(`${label}は${limits.url}文字以内で入力してください`);
+    throw new AdminInputError(
+      `${label}は${limits.url}文字以内で入力してください`,
+    );
   }
 
   try {
@@ -63,7 +69,9 @@ export function validateOptionalHttpUrl(value: string, label: string): string {
       throw new Error("Unsupported protocol");
     }
   } catch {
-    throw new Error(`${label}はhttpまたはhttpsのURLを入力してください`);
+    throw new AdminInputError(
+      `${label}はhttpまたはhttpsのURLを入力してください`,
+    );
   }
 
   return value;
@@ -76,11 +84,11 @@ export function parseTechnologies(value: string): string[] {
     .filter(Boolean);
 
   if (technologies.length === 0) {
-    throw new Error("使用技術を1つ以上入力してください");
+    throw new AdminInputError("使用技術を1つ以上入力してください");
   }
 
   if (technologies.length > limits.technologyCount) {
-    throw new Error(
+    throw new AdminInputError(
       `使用技術は${limits.technologyCount}個以内で入力してください`,
     );
   }
@@ -88,7 +96,7 @@ export function parseTechnologies(value: string): string[] {
   if (
     technologies.some((technology) => technology.length > limits.technology)
   ) {
-    throw new Error(
+    throw new AdminInputError(
       `使用技術は1項目${limits.technology}文字以内で入力してください`,
     );
   }
@@ -102,6 +110,8 @@ export function assertMaximumLength(
   maximumLength: number,
 ): void {
   if (value.length > maximumLength) {
-    throw new Error(`${label}は${maximumLength}文字以内で入力してください`);
+    throw new AdminInputError(
+      `${label}は${maximumLength}文字以内で入力してください`,
+    );
   }
 }
