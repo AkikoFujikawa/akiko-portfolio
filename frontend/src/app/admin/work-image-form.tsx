@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, type ChangeEvent } from "react";
 import { updateWorkImage } from "./actions";
+import AdminForm from "./admin-form";
 
 type WorkImageFormProps = {
   workId: number;
@@ -59,7 +60,13 @@ export default function WorkImageForm({
         </p>
       )}
 
-      <form action={updateWorkImage} className="mt-5 grid gap-4">
+      <AdminForm
+        action={updateWorkImage}
+        submitLabel="作品画像を更新"
+        submitDisabled={Boolean(imageError)}
+        resetOnSuccess
+        className="mt-5 grid gap-4"
+      >
         <input type="hidden" name="id" value={workId} />
 
         <label className="grid gap-2">
@@ -84,15 +91,7 @@ export default function WorkImageForm({
             </p>
           )}
         </label>
-
-        <button
-          type="submit"
-          disabled={Boolean(imageError)}
-          className="w-fit rounded-full bg-slate-800 px-7 py-3 font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:bg-slate-400"
-        >
-          作品画像を更新
-        </button>
-      </form>
+      </AdminForm>
     </div>
   );
 }

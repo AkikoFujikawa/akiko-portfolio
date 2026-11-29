@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/require-admin";
 import LogoutButton from "./logout-button";
 import ProfileImageForm from "./profile-image-form";
 import WorkImageForm from "./work-image-form";
-import DeleteButton from "./delete-button";
+import AdminForm from "./admin-form";
 import ContactList from "./contact-list";
 import {
   deleteSkill,
@@ -77,7 +77,11 @@ export default async function AdminPage() {
           </h2>
 
           {profile ? (
-            <form action={updateProfile} className="mt-6 grid gap-5">
+            <AdminForm
+              action={updateProfile}
+              submitLabel="プロフィールを更新"
+              className="mt-6 grid gap-5"
+            >
               <input type="hidden" name="id" value={profile.id} />
 
               <label className="grid gap-2">
@@ -142,14 +146,7 @@ export default async function AdminPage() {
                   placeholder="例：Ibaraki, Japan"
                 />
               </label>
-
-              <button
-                type="submit"
-                className="w-fit rounded-full bg-slate-800 px-7 py-3 font-medium text-white transition hover:bg-slate-600"
-              >
-                プロフィールを更新
-              </button>
-            </form>
+            </AdminForm>
           ) : (
             <p className="mt-6 text-slate-600">
               プロフィールが登録されていません。
@@ -165,8 +162,10 @@ export default async function AdminPage() {
             登録した実績は公開ページへ自動的に追加されます。
           </p>
 
-          <form
+          <AdminForm
             action={createWork}
+            submitLabel="実績を追加"
+            resetOnSuccess
             className="mt-6 grid gap-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-6"
           >
             <label className="grid gap-2">
@@ -241,14 +240,7 @@ export default async function AdminPage() {
                 className={inputClassName}
               />
             </label>
-
-            <button
-              type="submit"
-              className="w-fit rounded-full bg-slate-800 px-7 py-3 font-medium text-white transition hover:bg-slate-600"
-            >
-              実績を追加
-            </button>
-          </form>
+          </AdminForm>
         </section>
 
         {/* 実績編集 */}
@@ -268,7 +260,7 @@ export default async function AdminPage() {
                     hasImage={Boolean(work.imageMimeType)}
                   />
 
-                  <form action={updateWork} className="grid gap-5">
+                  <AdminForm action={updateWork} submitLabel="実績を更新">
                     <input type="hidden" name="id" value={work.id} />
 
                     <label className="grid gap-2">
@@ -354,23 +346,16 @@ export default async function AdminPage() {
                         className={inputClassName}
                       />
                     </label>
+                  </AdminForm>
 
-                    <button
-                      type="submit"
-                      className="w-fit rounded-full bg-slate-800 px-7 py-3 font-medium text-white transition hover:bg-slate-600"
-                    >
-                      実績を更新
-                    </button>
-                  </form>
-
-                  <form action={deleteWork}>
+                  <AdminForm
+                    action={deleteWork}
+                    submitLabel="実績を削除"
+                    confirmMessage={`「${work.title}」を削除しますか？`}
+                    variant="danger"
+                  >
                     <input type="hidden" name="id" value={work.id} />
-                    <DeleteButton
-                      confirmationMessage={`「${work.title}」を削除しますか？`}
-                    >
-                      実績を削除
-                    </DeleteButton>
-                  </form>
+                  </AdminForm>
                 </article>
               ))}
             </div>
@@ -385,7 +370,12 @@ export default async function AdminPage() {
             スキルを登録
           </h2>
 
-          <form action={createSkill} className="mt-6 grid gap-5">
+          <AdminForm
+            action={createSkill}
+            submitLabel="スキルを登録"
+            resetOnSuccess
+            className="mt-6 grid gap-5"
+          >
             <label className="grid gap-2">
               <span className="font-medium text-slate-700">スキル名</span>
               <input
@@ -431,14 +421,7 @@ export default async function AdminPage() {
                 className={inputClassName}
               />
             </label>
-
-            <button
-              type="submit"
-              className="w-fit rounded-full bg-slate-800 px-7 py-3 font-medium text-white transition hover:bg-slate-600"
-            >
-              スキルを登録
-            </button>
-          </form>
+          </AdminForm>
         </section>
 
         {/* 登録済みスキル */}
@@ -454,7 +437,7 @@ export default async function AdminPage() {
                   key={skill.id}
                   className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-6"
                 >
-                  <form action={updateSkill} className="grid gap-5">
+                  <AdminForm action={updateSkill} submitLabel="スキルを更新">
                     <input type="hidden" name="id" value={skill.id} />
 
                     <label className="grid gap-2">
@@ -506,23 +489,16 @@ export default async function AdminPage() {
                         className={inputClassName}
                       />
                     </label>
+                  </AdminForm>
 
-                    <button
-                      type="submit"
-                      className="w-fit rounded-full bg-slate-800 px-7 py-3 font-medium text-white transition hover:bg-slate-600"
-                    >
-                      スキルを更新
-                    </button>
-                  </form>
-
-                  <form action={deleteSkill}>
+                  <AdminForm
+                    action={deleteSkill}
+                    submitLabel="スキルを削除"
+                    confirmMessage={`「${skill.name}」を削除しますか？`}
+                    variant="danger"
+                  >
                     <input type="hidden" name="id" value={skill.id} />
-                    <DeleteButton
-                      confirmationMessage={`「${skill.name}」を削除しますか？`}
-                    >
-                      スキルを削除
-                    </DeleteButton>
-                  </form>
+                  </AdminForm>
                 </article>
               ))}
             </div>

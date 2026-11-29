@@ -138,7 +138,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | 症状・ログ | 原因 | 対応 |
 | --- | --- | --- |
 | ログインで 500、`ERR_REQUIRE_ESM`（`jose`・`jwks-rsa`） | firebase-admin 14 が使う部品を、Vercel で読み込めない | firebase-admin は 13 系を使う。14 に上げるときは Preview でログインを確認する |
-| 保存で 500、`Express管理APIの処理に失敗しました: 401` | Vercel と Render の `INTERNAL_API_KEY` が違う | 同じ値に直して、Vercel を Redeploy する |
+| 管理画面の保存で「保存できませんでした」、Vercel のログに `Express管理APIの処理に失敗しました: 401` | Vercel と Render の `INTERNAL_API_KEY` が違う | 同じ値に直して、Vercel を Redeploy する |
 | マージしたのに本番が変わらない | Preview として作られている | Vercel の Production Branch が `main` か確認する |
 | 環境変数を直したのに変わらない | 再デプロイしていない | Redeploy する |
 | `P1013` | 接続文字列の形式が正しくない | `postgresql://` から始まっているか確認する |

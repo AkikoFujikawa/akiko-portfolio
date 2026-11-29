@@ -5,6 +5,7 @@ import Image from "next/image";
 //エラーメッセージを一時的に記憶する
 import { useState, type ChangeEvent } from "react";
 import { updateProfileImage } from "./actions";
+import AdminForm from "./admin-form";
 
 type ProfileImageFormProps = {
   profileId: number;
@@ -61,7 +62,13 @@ export default function ProfileImageForm({
         </p>
       )}
 
-      <form action={updateProfileImage} className="mt-6 grid gap-5">
+      <AdminForm
+        action={updateProfileImage}
+        submitLabel="プロフィール画像を更新"
+        submitDisabled={Boolean(imageError)}
+        resetOnSuccess
+        className="mt-6 grid gap-5"
+      >
         <input type="hidden" name="id" value={profileId} />
 
         <label className="grid gap-2">
@@ -86,15 +93,7 @@ export default function ProfileImageForm({
             </p>
           )}
         </label>
-
-        <button
-          type="submit"
-          disabled={Boolean(imageError)}
-          className="w-fit rounded-full bg-slate-800 px-7 py-3 font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:bg-slate-400"
-        >
-          プロフィール画像を更新
-        </button>
-      </form>
+      </AdminForm>
     </section>
   );
 }
