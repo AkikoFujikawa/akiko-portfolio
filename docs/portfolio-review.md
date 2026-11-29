@@ -1,5 +1,9 @@
 # Akiko Portfolio 仕組みと復習ノート
 
+> 作りながら、自分の理解のためにまとめた復習ノートです。
+> 設計の正式な内容は、[`docs/plan/`](./plan/) の設計書（[要件定義](./plan/要件定義.md)・[技術選定](./plan/技術選定.md)・[DB 設計](./plan/DB設計.md)・[API 設計](./plan/API設計.md)・[画面設計](./plan/画面設計.md)）を見てください。
+> 本番環境については、[デプロイ手順書](./deployment.md)にまとめています。
+
 ## 1. アプリ概要
 
 学習して作った作品を自分で追加し、順番を変えながら育てていけるポートフォリオアプリです。プロフィール・実績・スキルは公開し、内容を変更できるのは管理者だけにしています。
@@ -274,7 +278,7 @@ akiko-portfolio/
 目的：保存先のDBを起動します。
 
 ```powershell
-cd C:\dev\akiko-portfolio
+# リポジトリのフォルダで実行する
 docker compose up -d
 docker compose ps
 ```
@@ -286,7 +290,7 @@ docker compose ps
 目的：DBを操作するAPIを起動します。
 
 ```powershell
-cd C:\dev\akiko-portfolio\backend
+cd backend
 npm run dev
 ```
 
@@ -297,7 +301,7 @@ npm run dev
 目的：公開画面と管理画面を起動します。
 
 ```powershell
-cd C:\dev\akiko-portfolio\frontend
+cd frontend
 npm run dev
 ```
 
@@ -308,13 +312,15 @@ npm run dev
 目的：画面から登録した値がどのテーブルへ入ったか確認します。
 
 ```powershell
-cd C:\dev\akiko-portfolio\backend
+cd backend
 npx prisma studio
 ```
 
 通常は `http://localhost:5555` が開き、`Profile`・`Work`・`Skill`・`Contact` を表形式で確認できます。
 
-## 11. 提出前チェック
+## 11. 提出前チェック（2026年10月の提出時点の記録）
+
+> 提出時点の状態をそのまま残しています。その後、本番公開や機能の追加を行ったため、テストの件数などは今とは違います。
 
 | 確認項目 | 現在の状態 |
 | --- | --- |
@@ -348,14 +354,14 @@ MUST要件を満たし、提出前に挙がった品質改善も完了してい�
 ### もう一度品質を確認するコマンド
 
 ```powershell
-# Frontend
-cd C:\dev\akiko-portfolio\frontend
+# Frontend（リポジトリのフォルダから）
+cd frontend
 npm run test
 npm run lint
 npm run build
 
 # Backend
-cd C:\dev\akiko-portfolio\backend
+cd ..\backend
 npm run test
 npm run lint
 npm run build
