@@ -13,32 +13,12 @@ import { parseId } from "../validation/parse-id";
 
 const router = Router();
 
-// プロフィールを登録
-router.post("/profile", async (req: Request, res: Response) => {
-  try {
-    const validation = validateProfileInput(req.body);
-
-    if (!validation.success) {
-      res.status(400).json({
-        error: validation.error,
-      });
-      return;
-    }
-
-    const profile = await prisma.profile.create({
-      data: validation.data,
-    });
-
-    res.status(201).json(profile);
-  } catch (error) {
-    console.error("プロフィール登録エラー:", error);
-    res.status(500).json({
-      error: "プロフィールの登録に失敗しました",
-    });
-  }
-});
+// 画像のデータ（最大1MB）は、保存後のレスポンスに含めない。
+// 管理画面は使わないため、送ると通信が無駄に大きくなる（画像は専用の API で取得する）。
+const omitImageData = { imageData: true } as const;
 
 // プロフィールを更新
+// （プロフィールは1件だけを編集する。登録と削除の API は管理画面から使わないため置いていない）
 router.put("/profile/:id", async (req: Request, res: Response) => {
   try {
     const id = parseId(req.params.id);
@@ -59,8 +39,10 @@ router.put("/profile/:id", async (req: Request, res: Response) => {
       return;
     }
 
+    // あるかどうかの確認だけなので、画像を読み出さないよう id だけを取る
     const existingProfile = await prisma.profile.findUnique({
       where: { id },
+      select: { id: true },
     });
 
     if (!existingProfile) {
@@ -73,6 +55,7 @@ router.put("/profile/:id", async (req: Request, res: Response) => {
     const profile = await prisma.profile.update({
       where: { id },
       data: validation.data,
+      omit: omitImageData,
     });
 
     res.status(200).json(profile);
@@ -80,42 +63,6 @@ router.put("/profile/:id", async (req: Request, res: Response) => {
     console.error("プロフィール更新エラー:", error);
     res.status(500).json({
       error: "プロフィールの更新に失敗しました",
-    });
-  }
-});
-
-// プロフィールを削除
-router.delete("/profile/:id", async (req: Request, res: Response) => {
-  try {
-    const id = parseId(req.params.id);
-
-    if (id === null) {
-      res.status(400).json({
-        error: "正しいプロフィールIDを指定してください",
-      });
-      return;
-    }
-
-    const existingProfile = await prisma.profile.findUnique({
-      where: { id },
-    });
-
-    if (!existingProfile) {
-      res.status(404).json({
-        error: "プロフィールが見つかりません",
-      });
-      return;
-    }
-
-    await prisma.profile.delete({
-      where: { id },
-    });
-
-    res.status(204).send();
-  } catch (error) {
-    console.error("プロフィール削除エラー:", error);
-    res.status(500).json({
-      error: "プロフィールの削除に失敗しました",
     });
   }
 });
@@ -134,6 +81,7 @@ router.post("/works", async (req: Request, res: Response) => {
 
     const work = await prisma.work.create({
       data: validation.data,
+      omit: omitImageData,
     });
 
     res.status(201).json(work);
@@ -168,6 +116,7 @@ router.put("/works/:id", async (req: Request, res: Response) => {
 
     const existingWork = await prisma.work.findUnique({
       where: { id },
+      select: { id: true },
     });
 
     if (!existingWork) {
@@ -180,6 +129,7 @@ router.put("/works/:id", async (req: Request, res: Response) => {
     const work = await prisma.work.update({
       where: { id },
       data: validation.data,
+      omit: omitImageData,
     });
 
     res.status(200).json(work);
@@ -205,6 +155,7 @@ router.delete("/works/:id", async (req: Request, res: Response) => {
 
     const existingWork = await prisma.work.findUnique({
       where: { id },
+      select: { id: true },
     });
 
     if (!existingWork) {
