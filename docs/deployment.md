@@ -145,6 +145,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | 最初の表示だけ遅い | Render が停止から起動している | 数十秒待つ（無料プランの仕様） |
 | 通知メールが届かない、Render のログに `メール通知に失敗しました: 403` | テスト用送信元で、Resend の登録アドレス以外に送っている可能性 | `CONTACT_NOTIFICATION_TO` を確認する。迷惑メールも確認する |
 | Render のログに `メール通知の環境変数が未設定` | 通知用の環境変数が足りない | Render の 4 つの環境変数を確認して再デプロイする |
+| 公開画面・画像・管理画面が出ない、Vercel のログに `Express APIの呼び出しに失敗しました` と `"status":429` | Render の手前の Cloudflare が、Vercel からのアクセスを止めている可能性（Issue #49） | ログの JSON（`cf-ray`・`timestamp`・`endpoint`・`status`・`headers`）を、Render サポートとのチャットに送る。Vercel のログは残る期間が短いので早めに見る |
 
 ## 5. 合言葉（INTERNAL_API_KEY）を作り直すとき
 

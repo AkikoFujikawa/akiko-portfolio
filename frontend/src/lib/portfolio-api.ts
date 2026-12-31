@@ -3,6 +3,7 @@ import {
   portfolioFetchOptions,
   type PortfolioFetchMode,
 } from "@/lib/portfolio-cache";
+import { logBackendFailure } from "@/lib/backend-failure-log";
 
 export type Profile = {
   id: number;
@@ -53,6 +54,7 @@ async function fetchBackend<T>(
   );
 
   if (!response.ok) {
+    logBackendFailure(path, response);
     throw new Error(`Express APIの取得に失敗しました: ${response.status}`);
   }
 

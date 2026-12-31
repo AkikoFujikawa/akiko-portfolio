@@ -1,5 +1,6 @@
 import { connection, NextResponse } from "next/server";
 import { portfolioFetchOptions } from "@/lib/portfolio-cache";
+import { logBackendFailure } from "@/lib/backend-failure-log";
 
 export async function GET() {
   // ビルド時ではなく、アクセスがあったときに実行する
@@ -26,6 +27,8 @@ export async function GET() {
     );
 
     if (!response.ok) {
+      logBackendFailure("/api/profile/image", response);
+
       return new NextResponse(null, {
         status: response.status,
       });
