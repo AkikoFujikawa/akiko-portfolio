@@ -1,6 +1,7 @@
 "use server";
 
 import { isHoneypotFilled } from "@/lib/contact-honeypot";
+import { logBackendFailure } from "@/lib/backend-failure-log";
 
 const SUCCESS_MESSAGE = "お問い合わせを送信しました。ありがとうございます。";
 
@@ -92,6 +93,12 @@ export async function sendContact(
       },
     );
 
+    // 429 は、Express の回数制限と Cloudflare に止められた場合の両方がありうる
+    // どちらか見分けられるよう、失敗したときは必ず調査用の情報を残す
+    if (!response.ok) {
+      logBackendFailure("/api/contact", response);
+    }
+
     // サイト全体の回数制限にかかった場合
     if (response.status === 429) {
       return {
@@ -103,8 +110,6 @@ export async function sendContact(
     }
 
     if (!response.ok) {
-      console.error(`お問い合わせAPIエラー: ${response.status}`);
-
       return {
         success: false,
         message: "お問い合わせの送信に失敗しました。",

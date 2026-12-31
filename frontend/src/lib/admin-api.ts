@@ -1,4 +1,5 @@
 import { AdminApiError } from "@/lib/admin-action-result";
+import { logBackendFailure } from "@/lib/backend-failure-log";
 
 // 秘密の内部APIキーはNext.jsサーバー内だけで使用され、
 // ブラウザには渡りません。
@@ -30,6 +31,8 @@ export async function adminApiFetch(
   });
 
   if (!response.ok) {
+    logBackendFailure(path, response);
+
     let errorDetail = "";
 
     try {

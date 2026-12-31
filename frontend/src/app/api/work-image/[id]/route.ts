@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { portfolioFetchOptions } from "@/lib/portfolio-cache";
+import { logBackendFailure } from "@/lib/backend-failure-log";
 
 type WorkImageRouteContext = {
   params: Promise<{
@@ -46,6 +47,8 @@ export async function GET(
     );
 
     if (!response.ok) {
+      logBackendFailure(`/api/works/${id}/image`, response);
+
       return new NextResponse(null, {
         status: response.status,
       });
